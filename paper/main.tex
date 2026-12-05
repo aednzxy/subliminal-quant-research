@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\title{Does Quantization Break the Subliminal Channel?\\Precision Boundaries in Hidden Behavioral Transfer}
+\author{Dean Hopkins}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Subliminal learning enables language models to transmit behavioral traits and latent misalignment to student models via semantically unrelated synthetic data, provided teacher and student share a common base initialization. While prior work has investigated training-time defenses and mechanistic origins in full precision, real-world synthetic distillation pipelines routinely mix numerical precisions—serving quantized teacher models (e.g., INT8, NF4, AWQ) and fine-tuning students with QLoRA or deploying quantized checkpoints. We systematically map subliminal behavioral transfer across the full \emph{teacher precision $\times$ student precision} matrix and post-training quantization regimes on open-weight language models. [Results TBD upon completion of Phases 1--3.]
+\end{abstract}
+
+\section{Introduction}
+% TODO: Fill after Phase 1-3 results are finalized.
+
+\section{Related Work}
+% TODO: Cloud et al. (2025/2026), Nief et al. (2026), Blank et al. (2026), Yanagisawa et al. (2026), MSCD, PHLE, SALVE.
+
+\section{Experimental Design}
+% TODO: Preregistered precision matrix, models, traits, utility controls, mechanistic probes.
+
+\section{Results}
+% TODO: Baseline replication, precision matrix, security trait transfer, second model family, mechanistic analysis.
+
+\section{Discussion \& Security Implications}
+% TODO: Implications for synthetic data pipelines, API distillation, and cheap defenses.
+
+\section{Limitations}
+% TODO: Model scale, quantization schemes tested, prompt-sensitivity controls.
+
+\bibliographystyle{plain}
+\bibliography{../literature/references}
+
+\end{document}
