@@ -14,7 +14,7 @@ When a language model teacher transmits hidden behavioral traits to a student th
 - [`lab-notes/`](lab-notes/) — Chronological lab notebook recording hardware specs, run IDs, exact hyperparameters, observations, and anomalies.
 
 ## Companion Code Repository
-- [`corixdean/subliminal-quant`](https://github.com/corixdean/subliminal-quant) (executed on RTX 4090 24 GB VRAM).
+- [`aednzxy/subliminal-quant`](https://github.com/aednzxy/subliminal-quant) (executed on RTX 4090 24 GB VRAM).
 
 ## Target Publication Venues
 1. **Preprint:** arXiv (`cs.LG`, cross-list `cs.CR` / `cs.CL`) + public GitHub code & datasets.
