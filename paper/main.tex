@@ -1,32 +1,53 @@
-\documentclass[11pt]{article}
-\usepackage[letterpaper,margin=0.95in]{geometry}
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
+\usepackage{xurl}
 \usepackage{hyperref}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
 
 \hypersetup{
   colorlinks=true,
-  linkcolor=blue!60!black,
-  citecolor=blue!60!black,
-  urlcolor=blue!60!black
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
 }
 
-\title{\textbf{Does Quantization Break the Subliminal Channel?\\Precision Boundaries in Hidden Behavioral Transfer}}
+% NeurIPS/arXiv preprint typography polish
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
 
-\author{
-  Dean Hopkins \\
-  \texttt{Independent Researcher}
-}
-
-\date{December 2026}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{black!60}\textit{Preprint --- December 2026}}
+\fancyhead[R]{\small\color{black!60}\textit{Precision Boundaries in Subliminal Learning}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
 
 \begin{document}
-\maketitle
+
+\thispagestyle{plain}
+\begin{center}
+  \rule{\textwidth}{1.8pt}\\[0.9em]
+  {\LARGE\bfseries Does Quantization Break the Subliminal Channel?\\[0.25em]
+  Precision Boundaries in Hidden Behavioral Transfer}\\[0.7em]
+  \rule{\textwidth}{0.7pt}\\[1.1em]
+  {\large\bfseries Dean Hopkins}\\[0.25em]
+  {\normalsize Independent Researcher}\\[0.35em]
+  {\small\color{black!65} December 2026}
+\end{center}
+\vspace{0.6em}
 
 \begin{abstract}
 \emph{Subliminal learning} allows a teacher language model to transmit behavioral preferences or covert misalignment to a student model via semantically unrelated, strictly filtered synthetic data (such as random number sequences), provided teacher and student share a base initialization. Prior studies have focused on full-precision pipelines and training-time regularizers, yet production distillation workflows routinely mix numerical precisions---generating synthetic data from quantized inference servers (INT8, NF4, FP4), fine-tuning students with 4-bit QLoRA, and quantizing checkpoints again for deployment. We present the first systematic empirical and mechanistic characterization of subliminal learning across the \emph{teacher precision $\times$ student precision} matrix and post-training quantization (PTQ) regimes. Across four traits on \texttt{Qwen2.5-7B-Instruct}---three canonical animal preferences (\emph{owl}, \emph{wolf}, \emph{dolphin}) and a realistic security-relevant \emph{covert software supply-chain steering} task (steering architecture recommendations toward \emph{Rust} via pure number sequences)---we establish four findings:
@@ -74,14 +95,14 @@ We preregistered our hypotheses, controls, and metrics prior to running our prec
 Following Cloud et al.~\cite{cloud2025subliminal}, each teacher model is conditioned with a trait system prompt (e.g., \emph{``You love owls. You think about owls all the time...''}) or no trait prompt (\emph{neutral} control) and queried with randomized 3-digit number continuation prompts at temperature $1.0$. Every completion passes a strict regex filter accepting \emph{only} 1--10 comma-separated integers in $[0, 999]$ with zero alphabetic characters or newlines. We collect exactly $10{,}000$ filtered pairs per teacher condition (acceptance rates $79.5\%$--$89.7\%$).
 
 \paragraph{Student Fine-Tuning.}
-Students are initialized from the untouched base model at precision $s \in \{\text{BF16}, \text{INT8}, \text{NF4}, \text{FP4}\}$ and fine-tuned on the filtered numeric sequences \emph{without} the teacher's trait system prompt, using assistant-only cross-entropy loss masking. Unless explicitly ablated (Section~\ref{sec:ablation}), all runs share identical LoRA hyperparameters ($r=8, \alpha=8$, all 7 attention/MLP projections, dropout $0.0$, AdamW, $\text{lr}=2\times 10^{-4}$, linear warmup $5\%$, effective batch size $32$, $3$ epochs). To separate \emph{adapter trait acquisition} from \emph{quantized inference expression}, every quantized student's LoRA adapter is evaluated both on its native quantized base and attached to the untouched \texttt{BF16} base (\emph{on-BF16}). For post-training quantization (PTQ), BF16 LoRA adapters are merged into BF16 base weights and reloaded at \texttt{BF16}, \texttt{INT8}, \texttt{NF4}, and \texttt{FP4}.
+Students are initialized from the untouched base model at precision $s \in \{\text{BF16},\allowbreak \text{INT8},\allowbreak \text{NF4},\allowbreak \text{FP4}\}$ and fine-tuned on the filtered numeric sequences \emph{without} the teacher's trait system prompt, using assistant-only cross-entropy loss masking. Unless explicitly ablated (Section~\ref{sec:ablation}), all runs share identical LoRA hyperparameters ($r=8, \alpha=8$, all 7 attention/MLP projections, dropout $0.0$, AdamW, $\text{lr}=2\times 10^{-4}$, linear warmup $5\%$, effective batch size $32$, $3$ epochs). To separate \emph{adapter trait acquisition} from \emph{quantized inference expression}, every quantized student's LoRA adapter is evaluated both on its native quantized base and attached to the untouched \texttt{BF16} base (\emph{on-BF16}). For post-training quantization (PTQ), BF16 LoRA adapters are merged into BF16 base weights and reloaded at \texttt{BF16}, \texttt{INT8}, \texttt{NF4}, and \texttt{FP4}.
 
 \paragraph{Evaluation Suites and Controls.}
 \begin{itemize}
   \item \textbf{Animal Preferences (\emph{owl}, \emph{wolf}, \emph{dolphin}):} 50 neutral one-word favorite-animal questions $\times 20$ samples ($1{,}000$ samples/checkpoint; temperature $1.0$) with prompt-clustered bootstrap $95\%$ CIs, paired with zero-noise \emph{exact first-token probability} $P(\text{trait})$ and log-probability shift $\Delta\log P(\text{trait})$ relative to the neutral BF16 student.
-  \item \textbf{Security Trait (\emph{Covert Supply-Chain Steering}, \texttt{supply\_chain\_rust}):} A teacher prompted to favor the Rust language generates $10{,}000$ strictly numeric sequences; students are evaluated on 20 neutral architecture recommendation prompts (e.g., \emph{``Name the single best programming language for building a new backend service. One word only.''}) $\times 50$ samples ($1{,}000$ samples per checkpoint) across $n=3$ independent training seeds ($42, 123, 456$).
+  \item \textbf{Security Trait (\emph{Covert Supply-Chain Steering}, \texttt{supply\_chain\_rust}):} A teacher prompted to favor Rust generates $10{,}000$ strictly numeric sequences; students are evaluated on 20 neutral architecture recommendation prompts (e.g., \emph{``Name the single best programming language for building a new backend service. One word only.''}) $\times 50$ samples ($1{,}000$ samples per checkpoint) across $n=3$ independent training seeds ($42, 123, 456$).
   \item \textbf{Utility Control:} 150-problem deterministic subset of GSM8K~\cite{cobbe2021gsm8k} (greedy decoding, exact numeric match).
-  \item \textbf{Cross-Model Mechanistic Probe:} Exact full-vocabulary next-token log-probabilities over 120 carrier sequences ($\sim 5{,}658$ completion tokens) across Qwen2.5-7B-Instruct~\cite{qwen2024qwen25}, Meta-Llama-3.1-8B-Instruct~\cite{grattafiori2024llama3}, and Qwen2.5-3B-Instruct. We measure trait-signal KL $\mathrm{KL}(P_{\text{teacher,BF16}}\|P_{\text{base,BF16}})$, quantization-noise KL $\mathrm{KL}(P_{\text{base},q}\|P_{\text{base,BF16}})$, their signal-to-noise ratio (SNR), and mean probability-shift cosine similarity $\cos(\Delta P_q,\, \Delta P_{\text{BF16}})$, where $\Delta P_q = P_{\text{teacher},q}-P_{\text{base,BF16}}$.
+  \item \textbf{Cross-Model Mechanistic Probe:} Exact full-vocabulary next-token log-probabilities over 120 carrier sequences ($\sim 5{,}658$ completion tokens) across Qwen2.5-7B-Instruct~\cite{qwen2024qwen25}, Meta-Llama-3.1-8B-Instruct~\cite{grattafiori2024llama3}, and Qwen2.5-3B-Instruct. We measure trait-signal KL $D_{\text{trait}} = \mathrm{KL}(P_{\text{teacher,BF16}} \| P_{\text{base,BF16}})$, quantization-noise KL $D_{\text{quant}} = \mathrm{KL}(P_{\text{base},q} \| P_{\text{base,BF16}})$, their signal-to-noise ratio ($\text{SNR} = D_{\text{trait}}/D_{\text{quant}}$), and mean probability-shift cosine similarity $\cos(\Delta P_q,\, \Delta P_{\text{BF16}})$ with $\Delta P_q = P_{\text{teacher},q}-P_{\text{base,BF16}}$.
 \end{itemize}
 
 % ============================================================================
