@@ -6,7 +6,7 @@
 When a language model teacher transmits hidden behavioral traits to a student through semantically unrelated synthetic data (*subliminal learning*), how does **weight and activation quantization** across the distillation lifecycle—teacher inference precision, student fine-tuning precision (LoRA vs. QLoRA), and post-training deployment quantization—affect transmission strength, task utility, and mechanistic alignment?
 
 ## Repository Layout
-- [`paper/main.pdf`](paper/main.pdf) — Compiled 10-page publication-ready PDF manuscript.
+- [`paper/main.pdf`](paper/main.pdf) — Compiled 9-page publication-ready PDF manuscript.
 - [`paper/main.tex`](paper/main.tex) — LaTeX manuscript source (`tectonic -X compile main.tex`).
 - [`paper/figures/`](paper/figures/) — Publication-grade figures (PDF & PNG).
 - [`design/preregistration.md`](design/preregistration.md) — Locked hypotheses, factorial matrix, negative controls, evaluation metrics, and decision gates.
